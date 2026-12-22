@@ -20,15 +20,15 @@ size_t oskar_ms_column_element_size(
 
     switch (p->ms->tableDesc().columnDesc(column).dataType())
     {
-    case TpBool:     return sizeof(Bool);
-    case TpChar:     return sizeof(Char);
-    case TpUChar:    return sizeof(uChar);
-    case TpShort:    return sizeof(Short);
-    case TpUShort:   return sizeof(uShort);
-    case TpInt:      return sizeof(Int);
-    case TpUInt:     return sizeof(uInt);
-    case TpFloat:    return sizeof(Float);
-    case TpDouble:   return sizeof(Double);
+    case TpBool:     return sizeof(bool);
+    case TpChar:     return sizeof(char);
+    case TpUChar:    return sizeof(unsigned char);
+    case TpShort:    return sizeof(short);
+    case TpUShort:   return sizeof(unsigned short);
+    case TpInt:      return sizeof(int);
+    case TpUInt:     return sizeof(unsigned int);
+    case TpFloat:    return sizeof(float);
+    case TpDouble:   return sizeof(double);
     case TpComplex:  return sizeof(Complex);
     case TpDComplex: return sizeof(DComplex);
     default:         return 0;
@@ -175,8 +175,8 @@ void oskar_ms_set_array_centre(
 )
 {
     Table observation(p->ms->tableName() + "/OBSERVATION", Table::Update);
-    ArrayColumn<Double> arrayCentre(observation, "ARRAY_CENTER");
-    Vector<Double> centre(3);
+    ArrayColumn<double> arrayCentre(observation, "ARRAY_CENTER");
+    Vector<double> centre(3);
     centre[0] = array_centre_itrf[0];
     centre[1] = array_centre_itrf[1];
     centre[2] = array_centre_itrf[2];
@@ -205,11 +205,11 @@ void oskar_ms_set_phase_centre(
         field.addRow();
         row = 0;
     }
-    Matrix<Double> dir(2, 1);
+    Matrix<double> dir(2, 1);
     dir(0, 0) = longitude_rad; dir(1, 0) = latitude_rad;
-    ArrayColumn<Double> delayDir(field, "DELAY_DIR");
-    ArrayColumn<Double> phaseDir(field, "PHASE_DIR");
-    ArrayColumn<Double> referenceDir(field, "REFERENCE_DIR");
+    ArrayColumn<double> delayDir(field, "DELAY_DIR");
+    ArrayColumn<double> phaseDir(field, "PHASE_DIR");
+    ArrayColumn<double> referenceDir(field, "REFERENCE_DIR");
     delayDir.put((unsigned int)row, dir);
     phaseDir.put((unsigned int)row, dir);
     referenceDir.put((unsigned int)row, dir);
@@ -230,8 +230,8 @@ void oskar_ms_set_element_coords(
 {
     // Copy position from ANTENNA table.
     Table antenna(p->ms->tableName() + "/ANTENNA", Table::Old);
-    ArrayColumn<Double> antennaPosition(antenna, "POSITION");
-    Vector<Double> pos(3);
+    ArrayColumn<double> antennaPosition(antenna, "POSITION");
+    Vector<double> pos(3);
     antennaPosition.get(station, pos);
 
     // Add row(s) to PHASED_ARRAY table if needed.
@@ -243,18 +243,18 @@ void oskar_ms_set_element_coords(
     }
 
     // Get column references and write data to the appropriate row.
-    ScalarColumn<Int> antennaId(phasedArray, "ANTENNA_ID");
-    ArrayColumn<Double> position(phasedArray, "POSITION");
-    ArrayColumn<Double> coordinateAxes(phasedArray, "COORDINATE_AXES");
-    ArrayColumn<Double> elementOffset(phasedArray, "ELEMENT_OFFSET");
-    ArrayColumn<Bool> elementFlag(phasedArray, "ELEMENT_FLAG");
+    ScalarColumn<int> antennaId(phasedArray, "ANTENNA_ID");
+    ArrayColumn<double> position(phasedArray, "POSITION");
+    ArrayColumn<double> coordinateAxes(phasedArray, "COORDINATE_AXES");
+    ArrayColumn<double> elementOffset(phasedArray, "ELEMENT_OFFSET");
+    ArrayColumn<bool> elementFlag(phasedArray, "ELEMENT_FLAG");
     // Should flags be per polarisation, as in the example script?
     // https://git.astron.nl/RD/EveryBeam/-/blob/master/scripts/misc/add_beaminfo.py
     // This is different from current MSv3 working draft at
     // https://casacore.github.io/casacore-notes/264.pdf
-    Matrix<Bool> flags(
+    Matrix<bool> flags(
             IPosition(2, (p->num_pols == 4 ? 2 : 1), num_elements), false);
-    Matrix<Double> offset(IPosition(2, 3, num_elements));
+    Matrix<double> offset(IPosition(2, 3, num_elements));
     for (unsigned int i = 0; i < num_elements; ++i)
     {
         offset(0, i) = x[i];
@@ -263,7 +263,7 @@ void oskar_ms_set_element_coords(
     }
     antennaId.put(station, station);
     position.put(station, pos);
-    Matrix<Double> m(IPosition(2, 3, 3), matrix);
+    Matrix<double> m(IPosition(2, 3, 3), matrix);
     coordinateAxes.put(station, m);
     elementOffset.put(station, offset);
     elementFlag.put(station, flags);
@@ -280,9 +280,9 @@ void oskar_ms_set_station_coords_private(
 {
     if (!p->ms) return;
     if (num_stations != p->num_stations) return;
-    Vector<Double> pos(3, 0.0);
+    Vector<double> pos(3, 0.0);
     Table antenna(p->ms->tableName() + "/ANTENNA", Table::Update);
-    ArrayColumn<Double> position(antenna, "POSITION");
+    ArrayColumn<double> position(antenna, "POSITION");
     for (unsigned int a = 0; a < num_stations; ++a)
     {
         pos(0) = x[a]; pos(1) = y[a]; pos(2) = z[a];
@@ -310,7 +310,7 @@ void oskar_ms_set_station_dish_diameters(
     if (!p->ms) return;
     if (num_stations != p->num_stations) return;
     Table antenna(p->ms->tableName() + "/ANTENNA", Table::Update);
-    ScalarColumn<Double> dish_diameter(antenna, "DISH_DIAMETER");
+    ScalarColumn<double> dish_diameter(antenna, "DISH_DIAMETER");
     for (unsigned int a = 0; a < num_stations; ++a)
     {
         const double value = diameters[a] > 0 ? diameters[a] : 1.0;
@@ -327,10 +327,10 @@ void oskar_ms_set_station_names(
     if (!p->ms) return;
     if (num_stations != p->num_stations) return;
     Table antenna(p->ms->tableName() + "/ANTENNA", Table::Update);
-    ScalarColumn<String> name(antenna, "NAME");
+    ScalarColumn<std::string> name(antenna, "NAME");
     for (unsigned int a = 0; a < num_stations; ++a)
     {
-        String name_ = String(names[a]);
+        const std::string name_ = names[a];
         if (name_.length() > 0) name.put(a, name_);
     }
 }
@@ -345,8 +345,8 @@ void oskar_ms_set_receptor_angles(
     if (!p->ms) return;
     if (num_stations != p->num_stations) return;
     Table feed(p->ms->tableName() + "/FEED", Table::Update);
-    Vector<Double> feed_angle(p->num_receptors, 0.0);
-    ArrayColumn<Double> receptor_angle(feed, "RECEPTOR_ANGLE");
+    Vector<double> feed_angle(p->num_receptors, 0.0);
+    ArrayColumn<double> receptor_angle(feed, "RECEPTOR_ANGLE");
     for (unsigned int a = 0; a < num_stations; ++a)
     {
         // The x-dipole is along the x-axis,
@@ -362,14 +362,14 @@ void oskar_ms_set_time_range(oskar_MeasurementSet* p)
     if (!p->ms) return;
 
     // Get the old time range.
-    Vector<Double> old_range(2, 0.0);
+    Vector<double> old_range(2, 0.0);
     Table observation(p->ms->tableName() + "/OBSERVATION", Table::Update);
-    ArrayColumn<Double> timeRange(observation, "TIME_RANGE");
-    ScalarColumn<Double> releaseDate(observation, "RELEASE_DATE");
+    ArrayColumn<double> timeRange(observation, "TIME_RANGE");
+    ScalarColumn<double> releaseDate(observation, "RELEASE_DATE");
     timeRange.get(0, old_range);
 
     // Compute the new time range.
-    Vector<Double> range(2, 0.0);
+    Vector<double> range(2, 0.0);
     range[0] = (old_range[0] <= 0.0 || p->start_time < old_range[0]) ?
             p->start_time : old_range[0];
     range[1] = (p->end_time > old_range[1]) ? p->end_time : old_range[1];

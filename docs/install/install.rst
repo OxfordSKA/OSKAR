@@ -161,7 +161,7 @@ The dependencies are:
 * [Optional] Qt 6 >= 6.2 (`<https://qt.io>`_),
   required to build the graphical user interface.
 
-* [Optional] casacore >= 2.0 (`<https://github.com/casacore/casacore>`_),
+* [Optional] casacore >= 3.9 (`<https://github.com/casacore/casacore>`_),
   required to use CASA Measurement Sets.
 
 * [Optional] HDF5 >= 1.10 (`<https://www.hdfgroup.org>`_),

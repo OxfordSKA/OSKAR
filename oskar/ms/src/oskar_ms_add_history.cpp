@@ -65,27 +65,27 @@ void oskar_ms_add_history(oskar_MeasurementSet* p, const char* origin,
 
     // Add to the HISTORY table.
     Table history(p->ms->tableName() + "/HISTORY", Table::Update);
-    ScalarColumn<String> message(history, "MESSAGE");
-    ScalarColumn<String> application(history, "APPLICATION");
-    ScalarColumn<String> priority(history, "PRIORITY");
-    ScalarColumn<String> originCol(history, "ORIGIN");
-    ScalarColumn<Double> timeCol(history, "TIME");
-    ScalarColumn<Int> observationId(history, "OBSERVATION_ID");
-    ArrayColumn<String> appParams(history, "APP_PARAMS");
-    ArrayColumn<String> cliCommand(history, "CLI_COMMAND");
+    ScalarColumn<std::string> message(history, "MESSAGE");
+    ScalarColumn<std::string> application(history, "APPLICATION");
+    ScalarColumn<std::string> priority(history, "PRIORITY");
+    ScalarColumn<std::string> originCol(history, "ORIGIN");
+    ScalarColumn<double> timeCol(history, "TIME");
+    ScalarColumn<int> observationId(history, "OBSERVATION_ID");
+    ArrayColumn<std::string> appParams(history, "APP_PARAMS");
+    ArrayColumn<std::string> cliCommand(history, "CLI_COMMAND");
     int num_lines = v.size();
     double current_utc = 86400.0 * current_utc_to_mjd();
     for (int i = 0; i < num_lines; ++i)
     {
         int row = history.nrow();
         history.addRow(1);
-        message.put(row, String(v[i]));
+        message.put(row, v[i]);
         application.put(row, p->app_name);
         priority.put(row, "INFO");
         originCol.put(row, origin);
         timeCol.put(row, current_utc);
         observationId.put(row, -1);
-        appParams.put(row, Vector<String>());
-        cliCommand.put(row, Vector<String>()); // Required!
+        appParams.put(row, Vector<std::string>());
+        cliCommand.put(row, Vector<std::string>()); // Required!
     }
 }

@@ -24,10 +24,11 @@ static void oskar_ms_add_band(oskar_MeasurementSet* p, int pol_id,
         const Vector<double>& chan_widths);
 static void oskar_ms_add_pol(oskar_MeasurementSet* p, unsigned int num_pols);
 
-static void add_column_metadata(TableDesc& desc, const String& column,
-    int num_dim, const String& unit, String type = "", String ref = "")
+static void add_column_metadata(TableDesc& desc, const std::string& column,
+    int num_dim, const std::string& unit, std::string type = "",
+    std::string ref = "")
 {
-    Array<String> units(IPosition(1, num_dim), unit);
+    Array<std::string> units(IPosition(1, num_dim), unit);
     desc.rwColumnDesc(column).rwKeywordSet().define("QuantumUnits", units);
     if (type.empty()) return;
     RecordDesc rec_desc;
@@ -39,17 +40,17 @@ static void add_column_metadata(TableDesc& desc, const String& column,
     desc.rwColumnDesc(column).rwKeywordSet().defineRecord("MEASINFO", rec);
 }
 
-static void add_column_frequency(TableDesc& desc, const String& column)
+static void add_column_frequency(TableDesc& desc, const std::string& column)
 {
-    Array<String> units(IPosition(1, 1), String("Hz"));
+    Array<std::string> units(IPosition(1, 1), std::string("Hz"));
     desc.rwColumnDesc(column).rwKeywordSet().define("QuantumUnits", units);
     RecordDesc rec_desc;
     rec_desc.addField("type", TpString);
     rec_desc.addField("VarRefCol", TpString);
     rec_desc.addField("TabRefTypes", TpArrayString);
     rec_desc.addField("TabRefCodes", TpArrayUInt);
-    Array<String> types(IPosition(1, 10));
-    Array<uInt> codes(IPosition(1, 10));
+    Array<std::string> types(IPosition(1, 10));
+    Array<unsigned int> codes(IPosition(1, 10));
     codes[0] = 0; codes[1] = 1; codes[2] = 2; codes[3] = 3;
     codes[4] = 4; codes[5] = 5; codes[6] = 6; codes[7] = 7;
     codes[8] = 8; codes[9] = 64;
@@ -81,22 +82,22 @@ void oskar_ms_bind_refs(oskar_MeasurementSet* p)
 static void create_table_antenna(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "OFFSET",
             "Axes offset of mount to FEED REFERENCE point", IPosition(1, 3)));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "POSITION",
             "Antenna X,Y,Z phase reference position", IPosition(1, 3)));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "TYPE", "Antenna type (e.g. SPACE-BASED)"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "DISH_DIAMETER", "Physical diameter of dish"));
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Flag for this row"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Flag for this row"));
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "MOUNT", "Mount type e.g. alt-az, equatorial, etc."));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "NAME", "Antenna name, e.g. VLA22, CA03"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "STATION", "Station (antenna pad) name"));
     add_column_metadata(desc, "OFFSET", 3, "m", "position", "ITRF");
     add_column_metadata(desc, "POSITION", 3, "m", "position", "ITRF");
@@ -108,10 +109,10 @@ static void create_table_antenna(oskar_MeasurementSet* p)
 static void create_table_data_desc(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Flag this row"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Flag this row"));
+    desc.addColumn(ScalarColumnDesc<int>(
             "POLARIZATION_ID", "Pointer to polarization table"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "SPECTRAL_WINDOW_ID", "Pointer to spectralwindow table"));
     SetupNewTable tab(p->ms->tableName() + "/DATA_DESCRIPTION", desc, Table::New);
     p->ms->rwKeywordSet().defineTable("DATA_DESCRIPTION", Table(tab));
@@ -120,32 +121,32 @@ static void create_table_data_desc(oskar_MeasurementSet* p)
 static void create_table_feed(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "POSITION", "Position of feed relative to feed reference position",
             IPosition(1, 3)));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "BEAM_OFFSET",
             "Beam position offset (on sky but in antenna reference frame)"));
-    desc.addColumn(ArrayColumnDesc<String>(
+    desc.addColumn(ArrayColumnDesc<std::string>(
             "POLARIZATION_TYPE",
             "Type of polarization to which a given RECEPTOR responds"));
     desc.addColumn(ArrayColumnDesc<Complex>(
             "POL_RESPONSE", "D-matrix i.e. leakage between two receptors"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "RECEPTOR_ANGLE", "The reference angle for polarization"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "ANTENNA_ID", "ID of antenna in this array"));
-    desc.addColumn(ScalarColumnDesc<Int>("BEAM_ID", "Id for BEAM model"));
-    desc.addColumn(ScalarColumnDesc<Int>("FEED_ID", "Feed id"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<int>("BEAM_ID", "Id for BEAM model"));
+    desc.addColumn(ScalarColumnDesc<int>("FEED_ID", "Feed id"));
+    desc.addColumn(ScalarColumnDesc<double>(
             "INTERVAL",
             "Interval for which this set of parameters is accurate"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "NUM_RECEPTORS",
             "Number of receptors on this feed (probably 1 or 2)"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "SPECTRAL_WINDOW_ID", "ID for this spectral window setup"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME",
             "Midpoint of time for which this set of parameters is accurate"));
     add_column_metadata(desc, "POSITION", 3, "m", "position", "ITRF");
@@ -160,21 +161,21 @@ static void create_table_feed(oskar_MeasurementSet* p)
 static void create_table_flag_cmd(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ScalarColumnDesc<Bool>(
+    desc.addColumn(ScalarColumnDesc<bool>(
             "APPLIED", "True if flag has been applied to main table"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "COMMAND", "Flagging command"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "INTERVAL", "Time interval for which this flag is valid"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "LEVEL", "Flag level - revision level "));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "REASON", "Flag reason"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "SEVERITY", "Severity code (0-10) "));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME", "Midpoint of interval for which this flag is valid"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "TYPE", "Type of flag (FLAG or UNFLAG)"));
     add_column_metadata(desc, "INTERVAL", 1, "s", "", "");
     add_column_metadata(desc, "TIME", 1, "s", "epoch", "UTC");
@@ -185,27 +186,27 @@ static void create_table_flag_cmd(oskar_MeasurementSet* p)
 static void create_table_field(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "DELAY_DIR",
             "Direction of delay center (e.g. RA, DEC) as polynomial in time.",
             2));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "PHASE_DIR",
             "Direction of phase center (e.g. RA, DEC) as polynomial in time.",
             2));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "REFERENCE_DIR",
             "Direction of REFERENCE center (e.g. RA, DEC) as polynomial in time.",
             2));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "CODE",
             "Special characteristics of field, e.g. Bandpass calibrator"));
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Row Flag"));
-    desc.addColumn(ScalarColumnDesc<String>("NAME", "Name of this field"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Row Flag"));
+    desc.addColumn(ScalarColumnDesc<std::string>("NAME", "Name of this field"));
+    desc.addColumn(ScalarColumnDesc<int>(
             "NUM_POLY", "Polynomial order of _DIR columns"));
-    desc.addColumn(ScalarColumnDesc<Int>("SOURCE_ID", "Source id"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<int>("SOURCE_ID", "Source id"));
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME", "Time origin for direction and rate"));
     add_column_metadata(desc, "DELAY_DIR", 2, "rad", "direction", "J2000");
     add_column_metadata(desc, "PHASE_DIR", 2, "rad", "direction", "J2000");
@@ -218,19 +219,19 @@ static void create_table_field(oskar_MeasurementSet* p)
 static void create_table_history(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<String>(
+    desc.addColumn(ArrayColumnDesc<std::string>(
             "APP_PARAMS", "Application parameters"));
-    desc.addColumn(ArrayColumnDesc<String>(
+    desc.addColumn(ArrayColumnDesc<std::string>(
             "CLI_COMMAND", "CLI command sequence"));
-    desc.addColumn(ScalarColumnDesc<String>("APPLICATION", "Application name"));
-    desc.addColumn(ScalarColumnDesc<String>("MESSAGE", "Log message"));
-    desc.addColumn(ScalarColumnDesc<Int>("OBJECT_ID", "Originating ObjectID"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<std::string>("APPLICATION", "Application name"));
+    desc.addColumn(ScalarColumnDesc<std::string>("MESSAGE", "Log message"));
+    desc.addColumn(ScalarColumnDesc<int>("OBJECT_ID", "Originating ObjectID"));
+    desc.addColumn(ScalarColumnDesc<int>(
             "OBSERVATION_ID", "Observation id (index in OBSERVATION table)"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "ORIGIN", "(Source code) origin from which message originated"));
-    desc.addColumn(ScalarColumnDesc<String>("PRIORITY", "Message priority"));
-    desc.addColumn(ScalarColumnDesc<Double>("TIME", "Timestamp of message"));
+    desc.addColumn(ScalarColumnDesc<std::string>("PRIORITY", "Message priority"));
+    desc.addColumn(ScalarColumnDesc<double>("TIME", "Timestamp of message"));
     add_column_metadata(desc, "TIME", 1, "s", "epoch", "UTC");
     SetupNewTable tab(p->ms->tableName() + "/HISTORY", desc, Table::New);
     p->ms->rwKeywordSet().defineTable("HISTORY", Table(tab));
@@ -239,21 +240,21 @@ static void create_table_history(oskar_MeasurementSet* p)
 static void create_table_observation(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "TIME_RANGE", "Start and end of observation", IPosition(1, 2)));
-    desc.addColumn(ArrayColumnDesc<String>("LOG", "Observing log"));
-    desc.addColumn(ArrayColumnDesc<String>("SCHEDULE", "Observing schedule"));
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Row flag"));
-    desc.addColumn(ScalarColumnDesc<String>("OBSERVER", "Name of observer(s)"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ArrayColumnDesc<std::string>("LOG", "Observing log"));
+    desc.addColumn(ArrayColumnDesc<std::string>("SCHEDULE", "Observing schedule"));
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Row flag"));
+    desc.addColumn(ScalarColumnDesc<std::string>("OBSERVER", "Name of observer(s)"));
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "PROJECT", "Project identification string"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "RELEASE_DATE", "Release date when data becomes public"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "SCHEDULE_TYPE", "Observing schedule type"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "TELESCOPE_NAME", "Telescope Name (e.g. WSRT, VLBA)"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "ARRAY_CENTER", "Reference position for array", IPosition(1, 3)));
     add_column_metadata(desc, "TIME_RANGE", 1, "s", "epoch", "UTC");
     add_column_metadata(desc, "RELEASE_DATE", 1, "s", "epoch", "UTC");
@@ -265,16 +266,16 @@ static void create_table_observation(oskar_MeasurementSet* p)
 static void create_table_phased_array(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID", "Antenna ID"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<int>("ANTENNA_ID", "Antenna ID"));
+    desc.addColumn(ArrayColumnDesc<double>(
             "POSITION",
             "Position of antenna field", IPosition(1, 3)));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "COORDINATE_AXES",
             "Local coordinate system", IPosition(2, 3, 3)));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "ELEMENT_OFFSET", "Offset per element"));
-    desc.addColumn(ArrayColumnDesc<Bool>(
+    desc.addColumn(ArrayColumnDesc<bool>(
             "ELEMENT_FLAG", "Flag of elements in array"));
     add_column_metadata(desc, "POSITION", 3, "m", "position", "ITRF");
     add_column_metadata(desc, "ELEMENT_OFFSET", 3, "m", "position", "ITRF");
@@ -285,18 +286,18 @@ static void create_table_phased_array(oskar_MeasurementSet* p)
 static void create_table_pointing(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "DIRECTION", "Antenna pointing direction as polynomial in time"));
-    desc.addColumn(ScalarColumnDesc<Int>("ANTENNA_ID", "Antenna Id"));
-    desc.addColumn(ScalarColumnDesc<Double>("INTERVAL", "Time interval"));
-    desc.addColumn(ScalarColumnDesc<String>("NAME", "Pointing position name"));
-    desc.addColumn(ScalarColumnDesc<Int>("NUM_POLY", "Series order"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<int>("ANTENNA_ID", "Antenna Id"));
+    desc.addColumn(ScalarColumnDesc<double>("INTERVAL", "Time interval"));
+    desc.addColumn(ScalarColumnDesc<std::string>("NAME", "Pointing position name"));
+    desc.addColumn(ScalarColumnDesc<int>("NUM_POLY", "Series order"));
+    desc.addColumn(ArrayColumnDesc<double>(
             "TARGET", "target direction as polynomial in time"));
-    desc.addColumn(ScalarColumnDesc<Double>("TIME", "Time interval midpoint"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>("TIME", "Time interval midpoint"));
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME_ORIGIN", "Time origin for direction"));
-    desc.addColumn(ScalarColumnDesc<Bool>(
+    desc.addColumn(ScalarColumnDesc<bool>(
             "TRACKING", "Tracking flag - True if on position"));
     add_column_metadata(desc, "DIRECTION", 2, "rad", "direction", "J2000");
     add_column_metadata(desc, "TARGET", 2, "rad", "direction", "J2000");
@@ -310,14 +311,14 @@ static void create_table_pointing(oskar_MeasurementSet* p)
 static void create_table_polarization(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Int>(
+    desc.addColumn(ArrayColumnDesc<int>(
             "CORR_TYPE",
             "The polarization type for each correlation product, as a Stokes enum."));
-    desc.addColumn(ArrayColumnDesc<Int>(
+    desc.addColumn(ArrayColumnDesc<int>(
             "CORR_PRODUCT",
             "Indices describing receptors of feed going into correlation"));
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Row flag"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Row flag"));
+    desc.addColumn(ScalarColumnDesc<int>(
             "NUM_CORR", "Number of correlation products"));
     SetupNewTable tab(p->ms->tableName() + "/POLARIZATION", desc, Table::New);
     p->ms->rwKeywordSet().defineTable("POLARIZATION", Table(tab));
@@ -326,11 +327,11 @@ static void create_table_polarization(oskar_MeasurementSet* p)
 static void create_table_processor(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Row flag"));
-    desc.addColumn(ScalarColumnDesc<Int>("MODE_ID", "Processor mode id"));
-    desc.addColumn(ScalarColumnDesc<String>("TYPE", "Processor type"));
-    desc.addColumn(ScalarColumnDesc<Int>("TYPE_ID", "Processor type id"));
-    desc.addColumn(ScalarColumnDesc<String>("SUB_TYPE", "Processor sub type"));
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Row flag"));
+    desc.addColumn(ScalarColumnDesc<int>("MODE_ID", "Processor mode id"));
+    desc.addColumn(ScalarColumnDesc<std::string>("TYPE", "Processor type"));
+    desc.addColumn(ScalarColumnDesc<int>("TYPE_ID", "Processor type id"));
+    desc.addColumn(ScalarColumnDesc<std::string>("SUB_TYPE", "Processor sub type"));
     SetupNewTable tab(p->ms->tableName() + "/PROCESSOR", desc, Table::New);
     p->ms->rwKeywordSet().defineTable("PROCESSOR", Table(tab));
 }
@@ -338,30 +339,30 @@ static void create_table_processor(oskar_MeasurementSet* p)
 static void create_table_source(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "DIRECTION", "Direction (e.g. RA, DEC).", IPosition(1, 2)));
-    desc.addColumn(ArrayColumnDesc<Double>("PROPER_MOTION", "Proper motion",
+    desc.addColumn(ArrayColumnDesc<double>("PROPER_MOTION", "Proper motion",
             IPosition(1, 2)));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "CALIBRATION_GROUP",
             "Number of grouping for calibration purpose."));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "CODE",
             "Special characteristics of source, e.g. Bandpass calibrator"));
-    desc.addColumn(ScalarColumnDesc<Double>("INTERVAL", "Time interval"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<double>("INTERVAL", "Time interval"));
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "NAME", "Name of source as given during observations"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "NUM_LINES", "Number of spectral lines"));
-    desc.addColumn(ScalarColumnDesc<Int>("SOURCE_ID", "Source id"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>("SOURCE_ID", "Source id"));
+    desc.addColumn(ScalarColumnDesc<int>(
             "SPECTRAL_WINDOW_ID", "ID for this spectral window setup"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME",
             "Midpoint of time for which this set of parameters is accurate."));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "REST_FREQUENCY", "Line rest frequency"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "POSITION", "Position (e.g. for solar system objects",
             IPosition(1, 3)));
     add_column_metadata(desc, "DIRECTION", 2, "rad", "direction", "J2000");
@@ -377,30 +378,30 @@ static void create_table_source(oskar_MeasurementSet* p)
 static void create_table_spectral_window(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "MEAS_FREQ_REF", "Frequency Measure reference"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "CHAN_FREQ",
             "Center frequencies for each channel in the data matrix"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "REF_FREQUENCY", "The reference frequency"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "CHAN_WIDTH", "Channel width for each channel"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "EFFECTIVE_BW", "Effective noise bandwidth of each channel"));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "RESOLUTION", "The effective noise bandwidth for each channel"));
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Row flag"));
-    desc.addColumn(ScalarColumnDesc<Int>("FREQ_GROUP", "Frequency group"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Row flag"));
+    desc.addColumn(ScalarColumnDesc<int>("FREQ_GROUP", "Frequency group"));
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "FREQ_GROUP_NAME", "Frequency group name"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "IF_CONV_CHAIN", "The IF conversion chain number"));
-    desc.addColumn(ScalarColumnDesc<String>("NAME", "Spectral window name"));
-    desc.addColumn(ScalarColumnDesc<Int>("NET_SIDEBAND", "Net sideband"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<std::string>("NAME", "Spectral window name"));
+    desc.addColumn(ScalarColumnDesc<int>("NET_SIDEBAND", "Net sideband"));
+    desc.addColumn(ScalarColumnDesc<int>(
             "NUM_CHAN", "Number of spectral channels"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "TOTAL_BANDWIDTH", "The total bandwidth for this window"));
     add_column_frequency(desc, "CHAN_FREQ");
     add_column_frequency(desc, "REF_FREQUENCY");
@@ -415,17 +416,17 @@ static void create_table_spectral_window(oskar_MeasurementSet* p)
 static void create_table_state(oskar_MeasurementSet* p)
 {
     TableDesc desc;
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "CAL", "Noise calibration temperature"));
-    desc.addColumn(ScalarColumnDesc<Bool>("FLAG_ROW", "Row flag"));
-    desc.addColumn(ScalarColumnDesc<Double>("LOAD", "Load temperature"));
-    desc.addColumn(ScalarColumnDesc<String>(
+    desc.addColumn(ScalarColumnDesc<bool>("FLAG_ROW", "Row flag"));
+    desc.addColumn(ScalarColumnDesc<double>("LOAD", "Load temperature"));
+    desc.addColumn(ScalarColumnDesc<std::string>(
             "OBS_MODE", "Observing mode, e.g., OFF_SPECTRUM"));
-    desc.addColumn(ScalarColumnDesc<Bool>(
+    desc.addColumn(ScalarColumnDesc<bool>(
             "REF", "True for a reference observation"));
-    desc.addColumn(ScalarColumnDesc<Bool>(
+    desc.addColumn(ScalarColumnDesc<bool>(
             "SIG", "True for a source observation"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "SUB_SCAN", "Sub scan number, relative to scan number"));
     add_column_metadata(desc, "CAL", 1, "K", "", "");
     add_column_metadata(desc, "LOAD", 1, "K", "", "");
@@ -465,53 +466,53 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     // Build the main table descriptor.
     TableDesc desc;
     desc.rwKeywordSet().define("MS_VERSION", Float(2.0));
-    desc.addColumn(ArrayColumnDesc<Double>(
+    desc.addColumn(ArrayColumnDesc<double>(
             "UVW", "Vector with uvw coordinates (in meters)", IPosition(1, 3)));
-    desc.addColumn(ArrayColumnDesc<Bool>(
+    desc.addColumn(ArrayColumnDesc<bool>(
             "FLAG", // (2D: pol, chan).
             "The data flags, array of bools with same shape as data", 2));
-    desc.addColumn(ArrayColumnDesc<Bool>(
+    desc.addColumn(ArrayColumnDesc<bool>(
             "FLAG_CATEGORY",
             "The flag category, NUM_CAT flags for each datum", 1));
-    desc.addColumn(ArrayColumnDesc<Float>(
+    desc.addColumn(ArrayColumnDesc<float>(
             "WEIGHT", // (1D: pol).
             "Weight for each polarization spectrum", 1));
-    desc.addColumn(ArrayColumnDesc<Float>(
+    desc.addColumn(ArrayColumnDesc<float>(
             "SIGMA", // (1D: pol).
             "Estimated rms noise for channel with unity bandpass response", 1));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "ANTENNA1", "ID of first antenna in interferometer"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "ANTENNA2", "ID of second antenna in interferometer"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "ARRAY_ID", "ID of array or subarray"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "DATA_DESC_ID", "The data description table index"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "EXPOSURE", "The effective integration time"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "FEED1", "The feed index for ANTENNA1"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "FEED2", "The feed index for ANTENNA2"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "FIELD_ID", "Unique id for this pointing"));
-    desc.addColumn(ScalarColumnDesc<Bool>(
+    desc.addColumn(ScalarColumnDesc<bool>(
             "FLAG_ROW", "Row flag - flag all data in this row if True"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "INTERVAL", "The sampling interval"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "OBSERVATION_ID",
             "ID for this observation, index in OBSERVATION table"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "PROCESSOR_ID",
             "Id for backend processor, index in PROCESSOR table"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "SCAN_NUMBER", "Sequential scan number from on-line system"));
-    desc.addColumn(ScalarColumnDesc<Int>(
+    desc.addColumn(ScalarColumnDesc<int>(
             "STATE_ID", "ID for this observing state"));
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME", "Modified Julian Day")); // Comments here are required!
-    desc.addColumn(ScalarColumnDesc<Double>(
+    desc.addColumn(ScalarColumnDesc<double>(
             "TIME_CENTROID", "Modified Julian Day"));
     desc.addColumn(ArrayColumnDesc<Complex>(
             "DATA", // (2D: pol, chan).
@@ -520,7 +521,7 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     // Add column metadata.
     add_column_metadata(desc, "UVW", 3, "m", "uvw", "ITRF");
     desc.rwColumnDesc("FLAG_CATEGORY").rwKeywordSet().define(
-            "CATEGORY", Array<String>(IPosition(1, 0), String("")));
+            "CATEGORY", Array<std::string>(IPosition(1, 0), std::string("")));
     add_column_metadata(desc, "EXPOSURE", 1, "s", "", "");
     add_column_metadata(desc, "INTERVAL", 1, "s", "", "");
     add_column_metadata(desc, "TIME", 1, "s", "epoch", "UTC");
@@ -535,7 +536,7 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     desc.rwColumnDesc("FLAG").setShape(dataShape);
     desc.rwColumnDesc("WEIGHT").setShape(weightShape);
     desc.rwColumnDesc("SIGMA").setShape(weightShape);
-    Vector<String> tsmNames(1);
+    Vector<std::string> tsmNames(1);
     tsmNames[0] = "DATA";
     desc.defineHypercolumn("TiledData", 3, tsmNames);
     tsmNames[0] = "FLAG";
@@ -648,14 +649,14 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     }
     p->start_time = DBL_MAX;
     p->end_time = -DBL_MAX;
-    Vector<String> corrSchedule(1);
-    Vector<Double> timeRangeVal(2, 0.0);
+    Vector<std::string> corrSchedule(1);
+    Vector<double> timeRangeVal(2, 0.0);
     Table obs(p->ms->tableName() + "/OBSERVATION", Table::Update);
     obs.addRow();
-    ArrayColumn<String> schedule(obs, "SCHEDULE");
-    ScalarColumn<String> project(obs, "PROJECT"), observer(obs, "OBSERVER");
-    ScalarColumn<String> telescopeName(obs, "TELESCOPE_NAME");
-    ArrayColumn<Double> timeRange(obs, "TIME_RANGE");
+    ArrayColumn<std::string> schedule(obs, "SCHEDULE");
+    ScalarColumn<std::string> project(obs, "PROJECT"), observer(obs, "OBSERVER");
+    ScalarColumn<std::string> telescopeName(obs, "TELESCOPE_NAME");
+    ArrayColumn<double> timeRange(obs, "TIME_RANGE");
     schedule.put(0, corrSchedule);
     project.put(0, "");
     observer.put(0, username ? username : "Unknown");
@@ -689,7 +690,8 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     );
 
     // Add a row to the HISTORY subtable.
-    String msg = String("Measurement Set created at ") + String(time_str);
+    const std::string msg = std::string("Measurement Set created at ") +
+            std::string(time_str);
     oskar_ms_add_history(p, app_name, msg.c_str(), msg.size());
 
     // Set the private data.
@@ -701,20 +703,20 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     p->freq_inc_hz = freq_inc_hz;
 
     // Fill the ANTENNA table.
-    Vector<Double> pos(3, 0.0), off(3, 0.0);
+    Vector<double> pos(3, 0.0), off(3, 0.0);
     Table antenna(p->ms->tableName() + "/ANTENNA", Table::Update);
     antenna.addRow(num_stations);
-    ArrayColumn<Double> position(antenna, "POSITION");
-    ArrayColumn<Double> offset(antenna, "OFFSET");
-    ScalarColumn<String> mount(antenna, "MOUNT");
-    ScalarColumn<String> name(antenna, "NAME"), station(antenna, "STATION");
-    ScalarColumn<Double> dishDiameter(antenna, "DISH_DIAMETER");
-    ScalarColumn<Bool> flagRow(antenna, "FLAG_ROW");
+    ArrayColumn<double> position(antenna, "POSITION");
+    ArrayColumn<double> offset(antenna, "OFFSET");
+    ScalarColumn<std::string> mount(antenna, "MOUNT");
+    ScalarColumn<std::string> name(antenna, "NAME"), station(antenna, "STATION");
+    ScalarColumn<double> dishDiameter(antenna, "DISH_DIAMETER");
+    ScalarColumn<bool> flagRow(antenna, "FLAG_ROW");
     for (unsigned int a = 0; a < num_stations; ++a)
     {
         std::ostringstream output;
         output << "s" << std::setw(4) << std::setfill('0') << a;
-        String label(output.str());
+        const std::string label(output.str());
         offset.put(a, off);
         position.put(a, pos);
         mount.put(a, "FIXED");
@@ -725,21 +727,21 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
     }
 
     // Fill the FEED table.
-    Matrix<Double> feedOffset(2, p->num_receptors, 0.0);
+    Matrix<double> feedOffset(2, p->num_receptors, 0.0);
     Matrix<Complex> feedResponse(p->num_receptors, p->num_receptors,
             Complex(0.0, 0.0));
-    Vector<String> feedType(p->num_receptors);
+    Vector<std::string> feedType(p->num_receptors);
     feedType(0) = "X";
     if (p->num_receptors > 1) feedType(1) = "Y";
-    Vector<Double> feedAngle(p->num_receptors, 0.0);
+    Vector<double> feedAngle(p->num_receptors, 0.0);
     Table feed(p->ms->tableName() + "/FEED", Table::Update);
     feed.addRow(num_stations);
-    ScalarColumn<Int> antennaId(feed, "ANTENNA_ID");
-    ArrayColumn<Double> beamOffset(feed, "BEAM_OFFSET");
-    ArrayColumn<String> polarizationType(feed, "POLARIZATION_TYPE");
+    ScalarColumn<int> antennaId(feed, "ANTENNA_ID");
+    ArrayColumn<double> beamOffset(feed, "BEAM_OFFSET");
+    ArrayColumn<std::string> polarizationType(feed, "POLARIZATION_TYPE");
     ArrayColumn<Complex> polResponse(feed, "POL_RESPONSE");
-    ArrayColumn<Double> receptorAngle(feed, "RECEPTOR_ANGLE");
-    ScalarColumn<Int> numReceptors(feed, "NUM_RECEPTORS");
+    ArrayColumn<double> receptorAngle(feed, "RECEPTOR_ANGLE");
+    ScalarColumn<int> numReceptors(feed, "NUM_RECEPTORS");
     for (unsigned int a = 0; a < num_stations; ++a)
     {
         antennaId.put(a, a);
@@ -755,13 +757,13 @@ oskar_MeasurementSet* oskar_ms_create(const char* file_name,
         Table state(p->ms->tableName() + "/STATE", Table::Update);
         unsigned int row = state.nrow();
         state.addRow();
-        ScalarColumn<Double> cal(state, "CAL");
-        ScalarColumn<Bool> flagRow(state, "FLAG_ROW");
-        ScalarColumn<Double> load(state, "LOAD");
-        ScalarColumn<String> obsMode(state, "OBS_MODE");
-        ScalarColumn<Bool> ref(state, "REF");
-        ScalarColumn<Bool> sig(state, "SIG");
-        ScalarColumn<Int> subScan(state, "SUB_SCAN");
+        ScalarColumn<double> cal(state, "CAL");
+        ScalarColumn<bool> flagRow(state, "FLAG_ROW");
+        ScalarColumn<double> load(state, "LOAD");
+        ScalarColumn<std::string> obsMode(state, "OBS_MODE");
+        ScalarColumn<bool> ref(state, "REF");
+        ScalarColumn<bool> sig(state, "SIG");
+        ScalarColumn<int> subScan(state, "SUB_SCAN");
         cal.put(row, 0.0);
         flagRow.put(row, false);
         load.put(row, 0.0);
@@ -786,9 +788,9 @@ void oskar_ms_add_band(oskar_MeasurementSet* p, int pol_id,
         Table dataDesc(p->ms->tableName() + "/DATA_DESCRIPTION", Table::Update);
         row = dataDesc.nrow();
         dataDesc.addRow();
-        ScalarColumn<Int> spectralWindowId(dataDesc, "SPECTRAL_WINDOW_ID");
-        ScalarColumn<Int> polarizationId(dataDesc, "POLARIZATION_ID");
-        ScalarColumn<Bool> flagRow(dataDesc, "FLAG_ROW");
+        ScalarColumn<int> spectralWindowId(dataDesc, "SPECTRAL_WINDOW_ID");
+        ScalarColumn<int> polarizationId(dataDesc, "POLARIZATION_ID");
+        ScalarColumn<bool> flagRow(dataDesc, "FLAG_ROW");
         spectralWindowId.put(row, row);
         polarizationId.put(row, pol_id);
         flagRow.put(row, false);
@@ -803,20 +805,20 @@ void oskar_ms_add_band(oskar_MeasurementSet* p, int pol_id,
     {
         Table spw(p->ms->tableName() + "/SPECTRAL_WINDOW", Table::Update);
         spw.addRow();
-        ScalarColumn<Int> measFreqRef(spw, "MEAS_FREQ_REF");
-        ArrayColumn<Double> chanFreq(spw, "CHAN_FREQ");
-        ScalarColumn<Double> refFrequency(spw, "REF_FREQUENCY");
-        ArrayColumn<Double> chanWidth(spw, "CHAN_WIDTH");
-        ArrayColumn<Double> effectiveBW(spw, "EFFECTIVE_BW");
-        ArrayColumn<Double> resolution(spw, "RESOLUTION");
-        ScalarColumn<Bool> flagRow(spw, "FLAG_ROW");
-        ScalarColumn<Int> freqGroup(spw, "FREQ_GROUP");
-        ScalarColumn<String> freqGroupName(spw, "FREQ_GROUP_NAME");
-        ScalarColumn<Int> ifConvChain(spw, "IF_CONV_CHAIN");
-        ScalarColumn<String> name(spw, "NAME");
-        ScalarColumn<Int> netSideband(spw, "NET_SIDEBAND");
-        ScalarColumn<Int> numChan(spw, "NUM_CHAN");
-        ScalarColumn<Double> totalBandwidth(spw, "TOTAL_BANDWIDTH");
+        ScalarColumn<int> measFreqRef(spw, "MEAS_FREQ_REF");
+        ArrayColumn<double> chanFreq(spw, "CHAN_FREQ");
+        ScalarColumn<double> refFrequency(spw, "REF_FREQUENCY");
+        ArrayColumn<double> chanWidth(spw, "CHAN_WIDTH");
+        ArrayColumn<double> effectiveBW(spw, "EFFECTIVE_BW");
+        ArrayColumn<double> resolution(spw, "RESOLUTION");
+        ScalarColumn<bool> flagRow(spw, "FLAG_ROW");
+        ScalarColumn<int> freqGroup(spw, "FREQ_GROUP");
+        ScalarColumn<std::string> freqGroupName(spw, "FREQ_GROUP_NAME");
+        ScalarColumn<int> ifConvChain(spw, "IF_CONV_CHAIN");
+        ScalarColumn<std::string> name(spw, "NAME");
+        ScalarColumn<int> netSideband(spw, "NET_SIDEBAND");
+        ScalarColumn<int> numChan(spw, "NUM_CHAN");
+        ScalarColumn<double> totalBandwidth(spw, "TOTAL_BANDWIDTH");
         measFreqRef.put(row, 5); // MFrequency::TOPO
         chanFreq.put(row, chan_freqs);
         refFrequency.put(row, ref_freq);
@@ -851,7 +853,7 @@ void oskar_ms_add_pol(oskar_MeasurementSet* p, unsigned int num_pols)
     if (!p->ms) return;
 
     // Set up the correlation type, based on number of polarisations.
-    Vector<Int> corr_type(num_pols);
+    Vector<int> corr_type(num_pols);
     // Note that Stokes::XX, Stokes::XY, Stokes::YX and Stokes::YY
     // are mapped to the integers 9, 10, 11, 12.
     corr_type(0) = 9; // Stokes::XX; Can't be Stokes I if num_pols = 1! (Throws exception.)
@@ -867,7 +869,7 @@ void oskar_ms_add_pol(oskar_MeasurementSet* p, unsigned int num_pols)
     }
 
     // Set up the correlation product, based on number of polarisations.
-    Matrix<Int> corr_product(2, num_pols);
+    Matrix<int> corr_product(2, num_pols);
     for (unsigned int i = 0; i < num_pols; ++i)
     {
         corr_product(0, i) = receptor1(corr_type(i));
@@ -878,9 +880,9 @@ void oskar_ms_add_pol(oskar_MeasurementSet* p, unsigned int num_pols)
     Table pol(p->ms->tableName() + "/POLARIZATION", Table::Update);
     unsigned int row = pol.nrow();
     pol.addRow();
-    ArrayColumn<Int> corrType(pol, "CORR_TYPE");
-    ArrayColumn<Int> corrProduct(pol, "CORR_PRODUCT");
-    ScalarColumn<Int> numCorr(pol, "NUM_CORR");
+    ArrayColumn<int> corrType(pol, "CORR_TYPE");
+    ArrayColumn<int> corrProduct(pol, "CORR_PRODUCT");
+    ScalarColumn<int> numCorr(pol, "NUM_CORR");
     corrType.put(row, corr_type);
     corrProduct.put(row, corr_product);
     numCorr.put(row, num_pols);

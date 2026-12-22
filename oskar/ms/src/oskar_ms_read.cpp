@@ -104,31 +104,31 @@ void oskar_ms_read_column(const oskar_MeasurementSet* p, const char* column,
         switch (dtype)
         {
         case TpBool:
-            copy_scalar<Bool>(p, column, start_row, num_rows,
+            copy_scalar<bool>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpChar:
-            copy_scalar<Char>(p, column, start_row, num_rows,
+            copy_scalar<char>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpUChar:
-            copy_scalar<uChar>(p, column, start_row, num_rows,
+            copy_scalar<unsigned char>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpShort:
-            copy_scalar<Short>(p, column, start_row, num_rows,
+            copy_scalar<short>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpUShort:
-            copy_scalar<uShort>(p, column, start_row, num_rows,
+            copy_scalar<unsigned short>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpInt:
-            copy_scalar<Int>(p, column, start_row, num_rows,
+            copy_scalar<int>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpUInt:
-            copy_scalar<uInt>(p, column, start_row, num_rows,
+            copy_scalar<unsigned int>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpFloat:
-            copy_scalar<Float>(p, column, start_row, num_rows,
+            copy_scalar<float>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpDouble:
-            copy_scalar<Double>(p, column, start_row, num_rows,
+            copy_scalar<double>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpComplex:
             copy_scalar<Complex>(p, column, start_row, num_rows,
@@ -145,31 +145,31 @@ void oskar_ms_read_column(const oskar_MeasurementSet* p, const char* column,
         switch (dtype)
         {
         case TpBool:
-            copy_array<Bool>(p, column, start_row, num_rows,
+            copy_array<bool>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpChar:
-            copy_array<Char>(p, column, start_row, num_rows,
+            copy_array<char>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpUChar:
-            copy_array<uChar>(p, column, start_row, num_rows,
+            copy_array<unsigned char>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpShort:
-            copy_array<Short>(p, column, start_row, num_rows,
+            copy_array<short>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpUShort:
-            copy_array<uShort>(p, column, start_row, num_rows,
+            copy_array<unsigned short>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpInt:
-            copy_array<Int>(p, column, start_row, num_rows,
+            copy_array<int>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpUInt:
-            copy_array<uInt>(p, column, start_row, num_rows,
+            copy_array<unsigned int>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpFloat:
-            copy_array<Float>(p, column, start_row, num_rows,
+            copy_array<float>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpDouble:
-            copy_array<Double>(p, column, start_row, num_rows,
+            copy_array<double>(p, column, start_row, num_rows,
                     data_size_bytes, data, required_size_bytes, status); break;
         case TpComplex:
             copy_array<Complex>(p, column, start_row, num_rows,
@@ -204,8 +204,8 @@ void oskar_ms_read_coords(oskar_MeasurementSet* p,
 
     // Read the coordinate data and copy it into the supplied arrays.
     Slice slice(start_row, num_baselines, 1);
-    Array<Double> column_range = p->msmc.uvw.getColumnRange(slice);
-    Matrix<Double> matrix;
+    Array<double> column_range = p->msmc.uvw.getColumnRange(slice);
+    Matrix<double> matrix;
     matrix.reference(column_range);
     for (unsigned int i = 0; i < num_baselines; ++i)
     {

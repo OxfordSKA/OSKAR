@@ -22,7 +22,7 @@ static oskar_MeasurementSet* oskar_ms_open_private(
     );
     p->casa_phase_convention = 1;
     p->num_receptors = 2;
-    Vector<Double> range(2, 0.0);
+    Vector<double> range(2, 0.0);
 
     try
     {
@@ -78,16 +78,16 @@ static oskar_MeasurementSet* oskar_ms_open_private(
 
     // Get the data dimensions.
     Table pol(p->ms->tableName() + "/POLARIZATION", Table::Old);
-    ScalarColumn<Int> numCorr(pol, "NUM_CORR");
+    ScalarColumn<int> numCorr(pol, "NUM_CORR");
     if (pol.nrow() > 0)
     {
         p->num_pols = numCorr.get(0);
     }
     if (num_spectral_windows > 0)
     {
-        ScalarColumn<Int> numChan(spw, "NUM_CHAN");
-        ArrayColumn<Double> chanFreq(spw, "CHAN_FREQ");
-        ArrayColumn<Double> chanWidth(spw, "CHAN_WIDTH");
+        ScalarColumn<int> numChan(spw, "NUM_CHAN");
+        ArrayColumn<double> chanFreq(spw, "CHAN_FREQ");
+        ArrayColumn<double> chanWidth(spw, "CHAN_WIDTH");
         p->num_channels = numChan.get(0);
         p->freq_start_hz = (chanFreq.get(0))(IPosition(1, 0));
         p->freq_inc_hz = (chanWidth.get(0))(IPosition(1, 0));
@@ -102,8 +102,8 @@ static oskar_MeasurementSet* oskar_ms_open_private(
     // Get the phase centre.
     if (num_fields > 0)
     {
-        ArrayColumn<Double> phaseDir(field, "PHASE_DIR");
-        Matrix<Double> dir;
+        ArrayColumn<double> phaseDir(field, "PHASE_DIR");
+        Matrix<double> dir;
         phaseDir.get(0, dir);
         if (dir.nrow() > 1)
         {
@@ -114,7 +114,7 @@ static oskar_MeasurementSet* oskar_ms_open_private(
 
     // Get the time range.
     Table observation(p->ms->tableName() + "/OBSERVATION", Table::Old);
-    ArrayColumn<Double> timeRange(observation, "TIME_RANGE");
+    ArrayColumn<double> timeRange(observation, "TIME_RANGE");
     if (observation.nrow() > 0)
     {
         timeRange.get(0, range);

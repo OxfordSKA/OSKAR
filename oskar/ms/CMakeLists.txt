@@ -34,12 +34,8 @@ if (CASACORE_FOUND)
     # (PARENT_SCOPE is no good here, as there may not be a parent.)
     set(CASACORE_FOUND TRUE CACHE BOOL "CASACORE_FOUND")
 
-    # C++17 is now required for casacore headers.
-    include(CheckCXXCompilerFlag)
-    CHECK_CXX_COMPILER_FLAG(-std=c++17 COMPILER_SUPPORTS_CXX17)
-    if (COMPILER_SUPPORTS_CXX17)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
-    endif()
+    # C++20 is now required for casacore headers.
+    set(CMAKE_CXX_STANDARD 20)
 
     include_directories(${CASACORE_INCLUDE_DIR})
     include_directories(${CASACORE_INCLUDE_DIR}/casacore)
