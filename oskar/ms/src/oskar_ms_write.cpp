@@ -91,19 +91,19 @@ void oskar_ms_write_coords(oskar_MeasurementSet* p,
         double exposure_sec, double interval_sec, double time_stamp)
 {
     // Allocate storage for a (u,v,w) coordinate and a visibility weight.
-    Vector<Double> uvw(3);
-    Vector<Float> weight(p->num_pols, 1.0), sigma(p->num_pols, 1.0);
+    Vector<double> uvw(3);
+    Vector<float> weight(p->num_pols, 1.0), sigma(p->num_pols, 1.0);
 
     // Get references to columns.
-    ArrayColumn<Double>& col_uvw = p->msmc.uvw;
-    ScalarColumn<Int>& col_antenna1 = p->msmc.antenna1;
-    ScalarColumn<Int>& col_antenna2 = p->msmc.antenna2;
-    ArrayColumn<Float>& col_weight = p->msmc.weight;
-    ArrayColumn<Float>& col_sigma = p->msmc.sigma;
-    ScalarColumn<Double>& col_exposure = p->msmc.exposure;
-    ScalarColumn<Double>& col_interval = p->msmc.interval;
-    ScalarColumn<Double>& col_time = p->msmc.time;
-    ScalarColumn<Double>& col_timeCentroid = p->msmc.timeCentroid;
+    ArrayColumn<double>& col_uvw = p->msmc.uvw;
+    ScalarColumn<int>& col_antenna1 = p->msmc.antenna1;
+    ScalarColumn<int>& col_antenna2 = p->msmc.antenna2;
+    ArrayColumn<float>& col_weight = p->msmc.weight;
+    ArrayColumn<float>& col_sigma = p->msmc.sigma;
+    ScalarColumn<double>& col_exposure = p->msmc.exposure;
+    ScalarColumn<double>& col_interval = p->msmc.interval;
+    ScalarColumn<double>& col_time = p->msmc.time;
+    ScalarColumn<double>& col_timeCentroid = p->msmc.timeCentroid;
 
     // Add new rows if required.
     oskar_ms_ensure_num_rows(p, start_row + num_baselines);
